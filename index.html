@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Sniper System | Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* =======================================
+           🎨 ثيم VIP (أسود و بيج غامق)
+           ======================================= */
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #141414;
+            --vip-gold: #c49a45;
+            --vip-gold-hover: #a37f35;
+            --text-color: #e0d5c1;
+        }
+
+        body { background-color: var(--bg-color); color: var(--text-color); font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        /* شاشة تسجيل الدخول */
+        #loginScreen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #1a1a1a 0%, #000000 100%);
+        }
+        .login-box {
+            background-color: var(--card-bg); padding: 40px; border-radius: 15px; border: 1px solid var(--vip-gold); box-shadow: 0 0 20px rgba(196, 154, 69, 0.2); width: 100%; max-width: 400px; text-align: center;
+        }
+
+        /* شريط التنقل والبطاقات */
+        .navbar { background-color: #000 !important; border-bottom: 1px solid var(--vip-gold); }
+        .navbar-brand, .nav-icon { color: var(--vip-gold) !important; font-weight: bold; }
+        .vip-card { background-color: var(--card-bg); border: 1px solid #333; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); transition: 0.3s; }
+        .vip-card:hover { border-color: var(--vip-gold); }
+        .vip-card-ready { border: 1px solid #ff4d4d !important; box-shadow: 0 0 15px rgba(255, 77, 77, 0.3); }
+
+        h4, h5 { color: var(--vip-gold); }
+        .form-control { background-color: #222; border: 1px solid #444; color: var(--text-color); }
+        .form-control:focus { background-color: #2a2a2a; border-color: var(--vip-gold); color: var(--text-color); box-shadow: 0 0 5px rgba(196, 154, 69, 0.5); }
+
+        .btn-vip { background-color: var(--vip-gold); color: #000; font-weight: bold; border: none; }
+        .btn-vip:hover { background-color: var(--vip-gold-hover); color: #000; }
+        
+        .btn-outline-vip { border: 1px solid #444; color: #aaa; background-color: #1a1a1a; transition: 0.2s; margin-bottom: 5px; }
+        .btn-check:checked + .btn-outline-vip, .btn-outline-vip:hover { background-color: var(--vip-gold); color: #000; border-color: var(--vip-gold); font-weight: bold; }
+
+        .offcanvas { background-color: #111; border-left: 1px solid var(--vip-gold); }
+        .menu-item { padding: 15px; border-bottom: 1px solid #222; cursor: pointer; transition: 0.3s; }
+        .menu-item:hover { background-color: #222; color: var(--vip-gold); }
+
+        .timer-badge { font-size: 15px; padding: 8px 12px; background-color: #222; border: 1px solid var(--vip-gold); color: var(--vip-gold); }
+        .timer-ready { background-color: #4a1111; border: 1px solid #ff4d4d; color: #ff4d4d; animation: blink 1s infinite alternate; }
+        @keyframes blink { from { opacity: 1; } to { opacity: 0.7; } }
+        
+        .modal-content { background-color: var(--card-bg); border: 1px solid var(--vip-gold); }
+        .modal-header { border-bottom: 1px solid #333; }
+        .modal-footer { border-top: 1px solid #333; }
+        
+        #dashboard { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- 🔔 تم تغيير الصيغة إلى MP3 لتتوافق بشكل أفضل مع iOS وتطبيقات التصفح الداخلي -->
+<audio id="alertSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+<div id="loginScreen">
+    <div class="login-box">
+        <h3 class="mb-4" style="color: var(--vip-gold);"><i class="fas fa-crosshairs"></i> VIP SNIPER</h3>
+        <input type="text" id="loginUser" class="form-control mb-3 text-center" placeholder="اسم المستخدم">
+        <input type="password" id="loginPass" class="form-control mb-4 text-center" placeholder="كلمة المرور">
+        <button onclick="checkLogin()" class="btn btn-vip w-100 mb-2">تسجيل الدخول</button>
+        <p id="loginError" class="text-danger small" style="display: none;">البيانات غير صحيحة!</p>
+    </div>
+</div>
+
+<div id="dashboard">
+    <nav class="navbar navbar-dark sticky-top p-3">
+        <div class="container-fluid">
+            <button class="btn btn-link nav-icon fs-4 text-decoration-none" data-bs-toggle="offcanvas" data-bs-target="#sideMenu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="navbar-brand mb-0 h1"><i class="fas fa-crosshairs"></i> VIP SNIPER</span>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sideMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title text-warning"><i class="fas fa-gem"></i> لوحة التحكم</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="menu-item" id="adminPanelBtn" onclick="openAdminPanel()" style="display: none;">
+                <i class="fas fa-users-cog me-2 text-info"></i> إدارة المستخدمين (Admin)
+            </div>
+            <div class="menu-item" onclick="deleteAllCards()">
+                <i class="fas fa-trash-alt me-2 text-danger"></i> إزالة جميع الفيز
+            </div>
+            <div class="menu-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2 text-warning"></i> تسجيل الخروج
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="vip-card p-4 mb-4">
+            <h4><i class="fas fa-robot"></i> الالتقاط الذكي</h4>
+            <textarea id="smartInput" class="form-control mb-3" rows="2" placeholder="الصق رسالة تيليجرام هنا..."></textarea>
+            
+            <form id="autoAddForm" style="display: none;">
+                <div class="row mb-3">
+                    <div class="col-6"><input type="text" id="autoCard" class="form-control text-center" readonly></div>
+                    <div class="col-6"><input type="text" id="autoBalance" class="form-control text-center" readonly placeholder="الرصيد غير معروف"></div>
+                </div>
+
+                <h6 class="mt-3">نظام الدفع:</h6>
+                <div class="d-flex gap-2 mb-3">
+                    <input type="radio" class="btn-check" name="addSystem" id="sysGoogle" value="google" checked onchange="toggleAddSystem()">
+                    <label class="btn btn-outline-vip flex-fill" for="sysGoogle">Google</label>
+                    <input type="radio" class="btn-check" name="addSystem" id="sysLinky" value="linky" onchange="toggleAddSystem()">
+                    <label class="btn btn-outline-vip flex-fill" for="sysLinky">Linky</label>
+                </div>
+
+                <h6>قيمة الدفعة الآن ($):</h6>
+                <div id="addGoogleAmounts" class="d-flex flex-wrap gap-2 mb-3"></div>
+                <div id="addLinkyAmounts" class="d-flex flex-wrap gap-2 mb-3" style="display: none !important;"></div>
+
+                <h6>العداد:</h6>
+                <div id="addCounters" class="d-flex flex-wrap gap-2 mb-3"></div>
+
+                <h6>التايمر (بالدقائق):</h6>
+                <div id="addTimers" class="d-flex flex-wrap gap-2 mb-4"></div>
+
+                <button type="button" onclick="submitNewCard()" class="btn btn-vip w-100"><i class="fas fa-play"></i> بدء الالتقاط والتايمر</button>
+            </form>
+        </div>
+
+        <h4 class="mb-3 border-bottom pb-2" style="border-color: #333 !important;"><i class="fas fa-credit-card"></i> الفيز النشطة</h4>
+        <div id="cardsContainer" class="row"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="adminModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="fas fa-users-cog"></i> لوحة تحكم الأدمن</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-warning">➕ إضافة مستخدم جديد:</h6>
+                <form id="addUserForm" class="mb-4">
+                    <div class="row g-2">
+                        <div class="col-5"><input type="text" id="newUsername" class="form-control" placeholder="اسم المستخدم" required></div>
+                        <div class="col-5"><input type="password" id="newPassword" class="form-control" placeholder="كلمة المرور" required></div>
+                        <div class="col-2"><button type="submit" class="btn btn-vip w-100"><i class="fas fa-plus"></i></button></div>
+                    </div>
+                </form>
+
+                <h6 class="mb-3 border-top pt-3 border-secondary">📋 المستخدمين المسجلين:</h6>
+                <div id="usersListContainer" class="list-group list-group-flush"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="nextPayModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-sync-alt"></i> إدخال دفعة جديدة</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="nextPayForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editCardId">
+                    
+                    <h6>نظام الدفع:</h6>
+                    <div class="d-flex gap-2 mb-3">
+                        <input type="radio" class="btn-check" name="modSystem" id="modSysGoogle" value="google" checked onchange="toggleModSystem()">
+                        <label class="btn btn-outline-vip flex-fill" for="modSysGoogle">Google</label>
+                        <input type="radio" class="btn-check" name="modSystem" id="modSysLinky" value="linky" onchange="toggleModSystem()">
+                        <label class="btn btn-outline-vip flex-fill" for="modSysLinky">Linky</label>
+                    </div>
+
+                    <h6>قيمة الدفعة الجديدة ($):</h6>
+                    <div id="modGoogleAmounts" class="d-flex flex-wrap gap-2 mb-3"></div>
+                    <div id="modLinkyAmounts" class="d-flex flex-wrap gap-2 mb-3" style="display: none !important;"></div>
+
+                    <h6>التايمر الجديد (دقيقة):</h6>
+                    <div id="modTimers" class="d-flex flex-wrap gap-2 mb-3"></div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" onclick="submitNextPay()" class="btn btn-vip w-100">تأكيد الدفعة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    // 🔔 1. مفتاح فك حظر الصوت الخاص بأنظمة iOS (مهم جداً)
+    let audioUnlocked = false;
+    document.body.addEventListener('touchstart', unlockAudio, { once: true });
+    document.body.addEventListener('click', unlockAudio, { once: true });
+
+    function unlockAudio() {
+        if (!audioUnlocked) {
+            let sound = document.getElementById('alertSound');
+            sound.play().then(() => {
+                sound.pause();
+                sound.currentTime = 0;
+                audioUnlocked = true;
+                console.log("Audio Unlocked for iOS");
+            }).catch(e => console.log("Unlock failed: ", e));
+        }
+    }
+
+    // ==========================================
+    // 🛡️ نظام 3 أدمن و 15 يوزر افتراضي
+    // ==========================================
+    let appUsers = JSON.parse(localStorage.getItem('vipSystemUsers')) || [
+        { user: "loay", pass: "1", role: "admin" },
+        { user: "admin2", pass: "admin123", role: "admin" },
+        { user: "admin3", pass: "admin123", role: "admin" },
+        { user: "1", pass: "1", role: "user" },
+        { user: "user2", pass: "user123", role: "user" },
+        { user: "user3", pass: "user123", role: "user" },
+        { user: "user4", pass: "user123", role: "user" },
+        { user: "user5", pass: "user123", role: "user" },
+        { user: "user6", pass: "user123", role: "user" },
+        { user: "user7", pass: "user123", role: "user" },
+        { user: "user8", pass: "user123", role: "user" },
+        { user: "user9", pass: "user123", role: "user" },
+        { user: "user10", pass: "user123", role: "user" },
+        { user: "user11", pass: "user123", role: "user" },
+        { user: "user12", pass: "user123", role: "user" },
+        { user: "user13", pass: "user123", role: "user" },
+        { user: "user14", pass: "user123", role: "user" },
+        { user: "user15", pass: "user123", role: "user" }
+    ];
+
+    function saveUsers() { localStorage.setItem('vipSystemUsers', JSON.stringify(appUsers)); }
+
+    function checkLogin() {
+        let u = document.getElementById('loginUser').value;
+        let p = document.getElementById('loginPass').value;
+        
+        let foundUser = appUsers.find(acc => acc.user === u && acc.pass === p);
+        if(foundUser) {
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("userRole", foundUser.role);
+            document.getElementById('loginScreen').style.display = "none";
+            document.getElementById('dashboard').style.display = "block";
+            if(foundUser.role === "admin") { document.getElementById('adminPanelBtn').style.display = "block"; }
+            unlockAudio(); // المحاولة مرة أخرى عند تسجيل الدخول
+            renderCards();
+        } else {
+            document.getElementById('loginError').style.display = "block";
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("userRole");
+        location.reload();
+    }
+
+    if(localStorage.getItem("isLoggedIn") === "true") {
+        document.getElementById('loginScreen').style.display = "none";
+        document.getElementById('dashboard').style.display = "block";
+        if(localStorage.getItem("userRole") === "admin") {
+            document.getElementById('adminPanelBtn').style.display = "block";
+        }
+    }
+
+    const adminModal = new bootstrap.Modal(document.getElementById('adminModal'));
+    function openAdminPanel() { renderUsersList(); adminModal.show(); }
+
+    function renderUsersList() {
+        const container = document.getElementById('usersListContainer');
+        container.innerHTML = '';
+        appUsers.forEach(u => {
+            let deleteBtn = u.role === 'admin' 
+                ? `<span class="badge bg-warning text-dark">مدير النظام</span>` 
+                : `<button onclick="removeUser('${u.user}')" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>`;
+            container.innerHTML += `<div class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center"><div><i class="fas fa-user me-2 text-info"></i> ${u.user}</div>${deleteBtn}</div>`;
+        });
+    }
+
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let newU = document.getElementById('newUsername').value.trim();
+        let newP = document.getElementById('newPassword').value.trim();
+        if(appUsers.find(u => u.user === newU)) { alert('هذا الاسم موجود بالفعل!'); return; }
+        appUsers.push({ user: newU, pass: newP, role: "user" });
+        saveUsers();
+        this.reset();
+        renderUsersList();
+    });
+
+    window.removeUser = function(username) {
+        if(confirm(`هل أنت متأكد من حذف المستخدم ${username}؟`)) {
+            appUsers = appUsers.filter(u => u.user !== username);
+            saveUsers();
+            renderUsersList();
+        }
+    }
+
+    const googleAmts = [1, 3, 5, 7, 9, 10, 15, 20, 25];
+    const linkyAmts = [0.98, 1.89, 4.89, 9.89, 21.09, 34.99];
+    const countersList = [1, 2, 3, 4, 5];
+    const timersList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    function generateButtons(array, containerId, inputName, isFloat = false) {
+        let html = '';
+        array.forEach((val, index) => {
+            let id = `${inputName}_${index}`;
+            let displayVal = isFloat ? val.toFixed(2) : val;
+            html += `<input type="radio" class="btn-check" name="${inputName}" id="${id}" value="${val}">
+                     <label class="btn btn-outline-vip flex-grow-1" for="${id}">${displayVal}</label>`;
+        });
+        document.getElementById(containerId).innerHTML = html;
+    }
+
+    generateButtons(googleAmts, 'addGoogleAmounts', 'addAmount');
+    generateButtons(linkyAmts, 'addLinkyAmounts', 'addAmountLinky', true);
+    generateButtons(countersList, 'addCounters', 'addCounter');
+    generateButtons(timersList, 'addTimers', 'addTimer');
+
+    generateButtons(googleAmts, 'modGoogleAmounts', 'modAmount');
+    generateButtons(linkyAmts, 'modLinkyAmounts', 'modAmountLinky', true);
+    generateButtons(timersList, 'modTimers', 'modTimer');
+
+    function toggleAddSystem() {
+        let isGoogle = document.getElementById('sysGoogle').checked;
+        document.getElementById('addGoogleAmounts').style.setProperty('display', isGoogle ? 'flex' : 'none', 'important');
+        document.getElementById('addLinkyAmounts').style.setProperty('display', isGoogle ? 'none' : 'flex', 'important');
+        document.querySelectorAll('input[name="addAmount"], input[name="addAmountLinky"]').forEach(r => r.checked = false);
+    }
+
+    function toggleModSystem() {
+        let isGoogle = document.getElementById('modSysGoogle').checked;
+        document.getElementById('modGoogleAmounts').style.setProperty('display', isGoogle ? 'flex' : 'none', 'important');
+        document.getElementById('modLinkyAmounts').style.setProperty('display', isGoogle ? 'none' : 'flex', 'important');
+        document.querySelectorAll('input[name="modAmount"], input[name="modAmountLinky"]').forEach(r => r.checked = false);
+    }
+
+    // ==========================================
+    // 🔔 2. تشغيل التنبيه الفعلي لمدة 3 ثوانٍ
+    // ==========================================
+    function playAlert() {
+        let sound = document.getElementById('alertSound');
+        sound.currentTime = 0;
+        
+        let playPromise = sound.play();
+        if (playPromise !== undefined) {
+            playPromise.then(_ => {
+                setTimeout(() => {
+                    sound.pause();
+                    sound.currentTime = 0;
+                }, 3000);
+            }).catch(error => {
+                console.log("الصوت محظور يرجى لمس الشاشة:", error);
+            });
+        }
+    }
+
+    // ==========================================
+    // ⚙️ منطق الكروت والتايمر
+    // ==========================================
+    let cards = JSON.parse(localStorage.getItem('vipSniperCards')) || [];
+    const nextPayModal = new bootstrap.Modal(document.getElementById('nextPayModal'));
+
+    function saveCards() { localStorage.setItem('vipSniperCards', JSON.stringify(cards)); }
+    function getLast4(cardNum) { return cardNum.length >= 4 ? cardNum.slice(-4) : cardNum; }
+
+    document.getElementById('smartInput').addEventListener('input', function(e) {
+        let text = e.target.value;
+        if(text.trim() === '') { document.getElementById('autoAddForm').style.display = 'none'; return; }
+        
+        let cardMatch = text.match(/\b(\d{16})\b/);
+        let balanceMatch = text.match(/Balance:\s*\$?\s*([\d\.]+)/i);
+
+        if(cardMatch) {
+            document.getElementById('autoCard').value = cardMatch[1];
+            document.getElementById('autoBalance').value = balanceMatch ? balanceMatch[1] : 0;
+            document.getElementById('autoAddForm').style.display = 'block';
+        }
+    });
+
+    window.submitNewCard = function() {
+        let isGoogle = document.getElementById('sysGoogle').checked;
+        let amountSelector = isGoogle ? 'input[name="addAmount"]:checked' : 'input[name="addAmountLinky"]:checked';
+        
+        let selectedAmount = document.querySelector(amountSelector);
+        let selectedCounter = document.querySelector('input[name="addCounter"]:checked');
+        let selectedTimer = document.querySelector('input[name="addTimer"]:checked');
+
+        if(!selectedAmount || !selectedCounter || !selectedTimer) {
+            alert("يرجى التأكد من اختيار قيمة الدفعة، العداد، والتايمر.");
+            return;
+        }
+
+        let originalBalance = parseFloat(document.getElementById('autoBalance').value) || 0;
+        let paidNow = parseFloat(selectedAmount.value);
+        let counter = parseInt(selectedCounter.value);
+        let timer = parseInt(selectedTimer.value);
+
+        let newCard = {
+            id: Date.now(),
+            cardNumber: document.getElementById('autoCard').value,
+            balance: Math.max(0, originalBalance - paidNow),
+            counter: Math.max(0, counter - 1),
+            timerAlert: timer,
+            saveTime: Date.now(),
+            notified: false
+        };
+
+        cards.push(newCard);
+        saveCards();
+        document.getElementById('autoAddForm').reset();
+        document.getElementById('smartInput').value = '';
+        document.getElementById('autoAddForm').style.display = 'none';
+        renderCards();
+    };
+
+    window.deleteCard = function(id) {
+        cards = cards.filter(card => String(card.id) !== String(id));
+        saveCards();
+        renderCards();
+    }
+
+    window.deleteAllCards = function() {
+        if(cards.length === 0) return;
+        if(confirm('⚠️ تحذير: سيتم مسح جميع الفيز النشطة بالكامل. هل أنت متأكد؟')) {
+            cards = []; 
+            saveCards(); 
+            renderCards();
+            const offcanvasElement = document.getElementById('sideMenu');
+            const offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+            if(offcanvasInstance) offcanvasInstance.hide();
+        }
+    }
+
+    window.openNextPay = function(id) {
+        document.getElementById('editCardId').value = id;
+        document.getElementById('nextPayForm').reset();
+        toggleModSystem();
+        nextPayModal.show();
+    }
+
+    window.submitNextPay = function() {
+        let isGoogle = document.getElementById('modSysGoogle').checked;
+        let amountSelector = isGoogle ? 'input[name="modAmount"]:checked' : 'input[name="modAmountLinky"]:checked';
+        
+        let selectedAmount = document.querySelector(amountSelector);
+        let selectedTimer = document.querySelector('input[name="modTimer"]:checked');
+
+        if(!selectedAmount || !selectedTimer) {
+            alert("يرجى تحديد قيمة الدفعة والتايمر!"); return;
+        }
+
+        let id = document.getElementById('editCardId').value;
+        let amount = parseFloat(selectedAmount.value);
+        let newTimer = parseInt(selectedTimer.value);
+
+        let cardIndex = cards.findIndex(c => String(c.id) === String(id));
+        if(cardIndex !== -1) {
+            cards[cardIndex].balance = Math.max(0, cards[cardIndex].balance - amount);
+            cards[cardIndex].counter = Math.max(0, cards[cardIndex].counter - 1);
+            cards[cardIndex].timerAlert = newTimer;
+            cards[cardIndex].saveTime = Date.now();
+            cards[cardIndex].notified = false; 
+            saveCards();
+            renderCards();
+            nextPayModal.hide();
+        }
+    };
+
+    function renderCards() {
+        if(localStorage.getItem("isLoggedIn") !== "true") return;
+
+        const container = document.getElementById('cardsContainer');
+        container.innerHTML = '';
+
+        if(cards.length === 0) {
+            container.innerHTML = '<div class="col-12 text-center p-5 text-muted vip-card">لا توجد فيز نشطة حالياً.</div>';
+            return;
+        }
+
+        let now = Date.now();
+        let needsSave = false; 
+
+        cards.forEach(card => {
+            let targetTime = card.saveTime + (card.timerAlert * 60 * 1000);
+            let diffMs = targetTime - now;
+            let isReady = diffMs <= 0;
+
+            if (isReady && !card.notified) {
+                playAlert();
+                card.notified = true;
+                needsSave = true;
+            }
+
+            let timeDisplay = isReady 
+                ? `<span class="badge timer-badge timer-ready"><i class="fas fa-exclamation-triangle"></i> جاهز للدفعة</span>` 
+                : `<span class="badge timer-badge"><i class="far fa-clock"></i> ${Math.floor(diffMs / 60000)} د و ${Math.floor((diffMs % 60000) / 1000)} ث</span>`;
+
+            container.innerHTML += `
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="vip-card p-4 ${isReady ? 'vip-card-ready' : ''}">
+                        <h5 class="mb-3 d-flex justify-content-between align-items-center">
+                            <span><i class="fab fa-cc-visa"></i> [ **** ${getLast4(card.cardNumber)} ]</span>
+                            <button onclick="deleteCard('${card.id}')" class="btn btn-sm btn-outline-danger border-0" title="إزالة"><i class="fas fa-times fs-5"></i></button>
+                        </h5>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">الرصيد:</span> <span class="text-success fw-bold">$${card.balance.toFixed(2)}</span></div>
+                        <div class="d-flex justify-content-between mb-3"><span class="text-muted">العداد:</span> <span class="fw-bold">${card.counter}</span></div>
+                        <div class="text-center mb-3">${timeDisplay}</div>
+                        ${isReady 
+                            ? `<button onclick="openNextPay('${card.id}')" class="btn btn-outline-vip w-100">إدخال دفعة جديدة</button>` 
+                            : `<button class="btn btn-secondary w-100 opacity-50" disabled>التايمر يعمل...</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        });
+
+        if (needsSave) {
+            saveCards();
+        }
+    }
+
+    setInterval(renderCards, 1000);
+</script>
+</body>
+</html>
